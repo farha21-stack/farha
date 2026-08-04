@@ -1,0 +1,25 @@
+wget https://github.com/prometheus-community/postgres_exporter/releases/download/v0.15.0/postgres_exporter-0.15.0.linux-amd64.tar.gz
+tar xvf postgres_exporter-0.15.0.linux-amd64.tar.gz
+cd postgres_exporter-0.15.0.linux-amd64
+
+
+sudo nano /etc/systemd/system/postgres_exporter.service
+
+[Unit]
+Description=PostgreSQL Exporter
+After=network.target
+
+[Service]
+User=postgres
+Group=postgres
+ExecStart=/usr/local/bin/postgres_exporter --web.listen-address=:9187 --web.telemetry-path=/metrics
+Environment="DATA_SOURCE_NAME=postgresql://odoo:calvin@localhost:5432/drnida?sslmode=disable"
+
+[Install]
+WantedBy=multi-user.target
+
+sudo systemctl daemon-reload
+sudo systemctl start postgres_exporter
+sudo systemctl enable postgres_exporter
+
+sudo ufw allow from 172.232.74.89 to any port 9187
